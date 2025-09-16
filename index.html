@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Tavle</title>
+  <style>
+    body {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      font-family: sans-serif;
+    }
+    #toolbar {
+      background: #f3f3f3;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    #canvas {
+      flex: 1;
+      border: 1px solid #ccc;
+      cursor: crosshair;
+    }
+    button {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid #aaa;
+      background: white;
+      cursor: pointer;
+    }
+    input[type=color] {
+      width: 40px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="toolbar">
+    <button onclick="setMode('draw')">✏️ Tegn</button>
+    <button onclick="setMode('erase')">🧽 Visk</button>
+    <label>Farge: <input type="color" id="colorPicker" value="#000000" /></label>
+    <label>Størrelse: <input type="range" id="sizePicker" min="1" max="50" value="3" /></label>
+    <button onclick="clearCanvas()">❌ Slett alt</button>
+    <button onclick="zoom(1.2)">🔍 +</button>
+    <button onclick="zoom(0.8)">🔍 -</button>
+  </div>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let mode = "draw";
+    let scale = 1;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight - document.getElementById("toolbar").offsetHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function setMode(m) {
+      mode = m;
+    }
+
+    function clearCanvas() {
+      ctx.setTransform(1,0,0,1,0,0); // reset zoom
+      scale = 1;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function zoom(factor) {
+      scale *= factor;
+      ctx.scale(factor, factor);
+    }
+
+    canvas.addEventListener("mousedown", () => { drawing = true; ctx.beginPath(); });
+    canvas.addEventListener("mouseup", () => { drawing = false; });
+    canvas.addEventListener("mousemove", draw);
+
+    function draw(e) {
+      if (!drawing) return;
+      ctx.lineWidth = document.getElementById("sizePicker").value;
+      ctx.strokeStyle = mode === "draw" ? document.getElementById("colorPicker").value : "#ffffff";
+      ctx.lineCap = "round";
+      ctx.lineTo(e.offsetX/scale, e.offsetY/scale);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX/scale, e.offsetY/scale);
+    }
+  </script>
+</body>
+</html>
